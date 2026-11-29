@@ -7,7 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 
 def product_image_path(instance, filename):
-    """Генерує шлях: goods_images/product_<id>/<filename>"""
+    """Generates path: goods_images/product_<id>/<filename>"""
     # Для Products
     if hasattr(instance, "category"):
         product_id = instance.pk or "new"
@@ -192,10 +192,7 @@ class Products(models.Model):
     #     return None  # Не викликаємо API
 
     def get_exchange_rate(self, base_currency="USD", target_currency="UAH"):
-        """
-        Отримуємо курс валют з БД або через API,
-        якщо він не знайдений.
-        """
+        """Get exchange rate from DB or via API if not found."""
         try:
             rate = ExchangeRate.objects.get(
                 base_currency=base_currency, target_currency=target_currency
@@ -207,7 +204,7 @@ class Products(models.Model):
             )
 
     def fetch_exchange_rate_from_api(self, base_currency, target_currency):
-        """Отримує курс валют через API та зберігає його в БД."""
+        """Fetches exchange rate from API and saves it to DB."""
         API_URL = f"https://api.exchangerate-api.com/v4/latest/{base_currency}"
         try:
             response = requests.get(API_URL)
@@ -215,7 +212,7 @@ class Products(models.Model):
             rate = data["rates"].get(target_currency)
 
             if rate:
-                # Зберігаємо курс у БД, щоб використовувати його надалі
+                # Saves the exchange rate to DB to use it later
                 ExchangeRate.objects.update_or_create(
                     base_currency=base_currency,
                     target_currency=target_currency,
@@ -225,14 +222,14 @@ class Products(models.Model):
         except Exception as e:
             print(f"Помилка отримання курсу валют: {e}")
 
-        return None  # Якщо API не відповідає
+        return None
 
     def convert_currency(self, target_currency="USD", price=None):
-        """Конвертує задану ціну у вказану валюту."""
+        """Converts the given price to the specified currency."""
         if price is None:
             price = (
                 self.sell_price()
-            )  # Використовуємо ціну зі знижкою за замовчуванням
+            )  # Use the discounted price if no price is provided
 
         if self.currency == target_currency:
             return price
@@ -244,7 +241,7 @@ class Products(models.Model):
         if exchange_rate:
             return round(Decimal(str(price)) * Decimal(str(exchange_rate)), 2)
 
-        return price  # Якщо немає курсу, повертаємо вихідну ціну
+        return price
 
     # @property
     # def price_in_usd(self):
@@ -253,28 +250,28 @@ class Products(models.Model):
     #
     @property
     def price_in_uah(self):
-        """Повертає ціну в гривнях."""
+        """Returns the price in UAH."""
         return self.convert_currency("UAH")
 
-    # курс обміну
+    # Exchange rate
     def save(self, *args, **kwargs):
-        # Отримуємо актуальний курс USD -> UAH
+        # Get current USD to UAH rate
         self.exchange_rate = self.get_exchange_rate("USD", "UAH")
 
-        # Розрахунок ціни зі знижкою
+        # Calculate the discounted price
         self.discounted_price = self.sell_price()
 
-        # Перерахунок ціни в USD з урахуванням знижки
+        # Price conversion to USD considering the discount
         if self.currency == "UAH" and self.exchange_rate:
-            # Якщо ціна в грн, ділимо на курс щоб отримати USD
+            # If the price is in UAH, divide by the exchange rate to get USD
             self.price_in_usd = round(
                 self.discounted_price / self.exchange_rate, 2
             )
         elif self.currency == "USD":
-            # Якщо ціна вже в USD
+            # If the price is already in USD, just assign the discounted price
             self.price_in_usd = self.discounted_price
 
-        # Автоматичне оновлення статусу наявності
+        # Automatic update of availability status
         if self.quantity == 0:
             self.availability_status = "out_of_stock"
         elif self.quantity <= 5:
