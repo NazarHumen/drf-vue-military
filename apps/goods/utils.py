@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 import requests
+from django.db.models import Q
 from django.utils.translation import get_language
 
 from apps.goods.models import ExchangeRate, Products
@@ -10,7 +11,7 @@ def update_exchange_rate_via_api(base_currency: str, target_currency: str):
     API_URL = f"https://api.exchangerate-api.com/v4/latest/{base_currency}"
     try:
         response = requests.get(API_URL)
-        response.raise_for_status()  # перевірка, що запит пройшов успішно
+        response.raise_for_status()  # check if the request was successful
         data = response.json()
         rate = data["rates"].get(target_currency)
 
@@ -42,13 +43,10 @@ def update_exchange_rate_via_api(base_currency: str, target_currency: str):
 
 
 def q_search(request, query):
-    lang = get_language()  # або можна: lang = request.LANGUAGE_CODE
+    lang = get_language()
 
     if query.isdigit() and len(query) <= 5:
         return Products.objects.filter(id=int(query))
-
-    # Частковий пошук по назві та описі (icontains)
-    from django.db.models import Q
 
     if lang == "en":
         result = Products.objects.filter(
