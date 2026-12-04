@@ -17,9 +17,6 @@ def product_image_path(instance, filename):
     return f"goods_images/product_{product_id}/{filename}"
 
 
-# Create your models here.
-
-
 class Categories(models.Model):
     name = models.CharField(max_length=150, unique=True, verbose_name="Назва")
     slug = models.SlugField(
