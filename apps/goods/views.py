@@ -20,16 +20,16 @@ class CatalogAPIView(APIView):
         query = request.query_params.get("q")
         on_sale = request.query_params.get("on_sale")
         order_by = request.query_params.get("order_by")
-        # Підтримка множинних категорій через query параметр
+        # Support for multiple categories via query parameter
         categories_param = request.query_params.get("categories")
-        # Фільтр по ціні
+        # Filter by price
         min_price = request.query_params.get("min_price")
         max_price = request.query_params.get("max_price")
 
         if query:
             goods = q_search(request, query)
         elif categories_param:
-            # Фільтрація по множинних категоріях
+            # Filter by multiple categories
             category_slugs = [
                 slug.strip()
                 for slug in categories_param.split(",")
@@ -44,18 +44,18 @@ class CatalogAPIView(APIView):
         elif category_slug == "all" or not category_slug:
             goods = Products.objects.all()
         elif category_slug:
-            # Перевірка чи категорія існує
+            # Check if the category exists
             if not Categories.objects.filter(slug=category_slug).exists():
                 raise Http404(_("Категорію не знайдено"))
             goods = Products.objects.filter(category__slug=category_slug)
         else:
             goods = Products.objects.all()
 
-        # Фільтр по знижках
+        # Filter by discounts
         if on_sale:
             goods = goods.filter(discount__gt=0)
 
-        # Фільтр по ціні (використовуємо discounted_price - ціна зі знижкою)
+        # Filter by price (using discounted_price - price with discount)
         if min_price:
             try:
                 goods = goods.filter(discounted_price__gte=float(min_price))
@@ -67,9 +67,9 @@ class CatalogAPIView(APIView):
             except ValueError:
                 pass
 
-        # Сортування
+        # Sorting
         if order_by and order_by != "default":
-            # Маппінг для сортування по ціні зі знижкою
+            # Mapping for sorting by price with discount
             sort_mapping = {
                 "price": "discounted_price",
                 "-price": "-discounted_price",
@@ -77,13 +77,13 @@ class CatalogAPIView(APIView):
             order_field = sort_mapping.get(order_by, order_by)
             goods = goods.order_by(order_field)
 
-        # Отримуємо глобальний діапазон цін (до фільтрації по ціні)
+        # Get the global price range (before filtering by price)
         price_range = Products.objects.aggregate(
             min_price=Min("discounted_price"),
             max_price=Max("discounted_price"),
         )
 
-        # Пагінація
+        # Pagination
         paginator = self.pagination_class()
         paginated_goods = paginator.paginate_queryset(goods, request)
         serializer = ProductSerializer(paginated_goods, many=True)
