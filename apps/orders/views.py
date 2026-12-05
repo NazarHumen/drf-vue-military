@@ -16,12 +16,10 @@ from apps.orders.serializers import OrderSerializer
 
 
 class CreateOrderAPIView(APIView):
-    """View для сторінки замовлення з підтримкою HTML та JSON"""
-
     renderer_classes = [TemplateHTMLRenderer, JSONRenderer]
 
     def get(self, request):
-        """Рендеринг сторінки замовлення"""
+        """Renders the order creation page."""
         if request.accepted_renderer.format == "html":
             form = CreateOrderForm()
 
@@ -45,7 +43,7 @@ class CreateOrderAPIView(APIView):
                 template_name="orders/create_order.html",
             )
 
-        # Для API - повертаємо інформацію про endpoint
+        # For API, return information about the endpoint
         return Response(
             status=status.HTTP_200_OK,
         )
@@ -53,15 +51,15 @@ class CreateOrderAPIView(APIView):
     def post(self, request):
         user = request.user
 
-        # Перевірка для HTML форми
+        # Check for HTML form submission
         if request.accepted_renderer.format == "html":
             return self._handle_form_submission(request, user)
 
-        # Обробка API запиту
+        # Check for API submission
         return self._handle_api_submission(request, user)
 
     def _handle_form_submission(self, request, user):
-        """Обробка HTML форми"""
+        """Processing HTML form submission"""
         form = CreateOrderForm(request.POST)
 
         if not user.is_authenticated:
@@ -92,7 +90,7 @@ class CreateOrderAPIView(APIView):
         if form.is_valid():
             try:
                 self._create_order(user, form.cleaned_data, cart_items)
-                # Redirect до профілю або сторінки успіху
+                # Redirect to profile or success page
                 from django.shortcuts import redirect
 
                 return redirect("users:profile")
@@ -110,7 +108,7 @@ class CreateOrderAPIView(APIView):
         )
 
     def _handle_api_submission(self, request, user):
-        """Обробка API запиту"""
+        """Processing API request"""
         data = request.data
 
         if not user.is_authenticated:
@@ -141,11 +139,10 @@ class CreateOrderAPIView(APIView):
             )
 
     def _create_order(self, user, data, cart_items):
-        """Створення замовлення"""
+        """Creates an order from the provided data and cart items."""
         with transaction.atomic():
-            # Отримання даних з форми або API
             if hasattr(data, "get"):
-                # dict-like (API або cleaned_data)
+                # dict-like (API or cleaned_data)
                 phone_number = data.get("phone_number")
                 email = data.get("email")
                 requires_delivery = data.get("requires_delivery", False)
@@ -159,7 +156,7 @@ class CreateOrderAPIView(APIView):
                 delivery_address = data.delivery_address
                 payment_on_get = data.payment_on_get
 
-            # Конвертація requires_delivery та payment_on_get
+            # Converts requires_delivery and payment_on_get
             if isinstance(requires_delivery, str):
                 requires_delivery = requires_delivery == "1"
             if isinstance(payment_on_get, str):
@@ -206,7 +203,7 @@ class CreateOrderAPIView(APIView):
 
 
 class OrderReceiptView(APIView):
-    """Генерація PDF чеку для оплаченого замовлення"""
+    """Generates a PDF receipt for a paid order."""
 
     permission_classes = [IsAuthenticated]
 
