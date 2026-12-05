@@ -55,7 +55,7 @@ def _style(name, **kwargs):
 
 
 def generate_receipt_pdf(order) -> BytesIO:
-    """Генерує PDF чек для замовлення. Повертає BytesIO."""
+    """Generates a PDF receipt for the order. Returns a BytesIO object."""
     _register_fonts()
 
     buffer = BytesIO()
@@ -225,7 +225,7 @@ def generate_receipt_pdf(order) -> BytesIO:
     total_usd = sum(item.products_price_usd() for item in items)
 
     def price_cell(uah, usd):
-        """Клітинка з ціною: UAH жирним, USD дрібніше знизу."""
+        """Cell with price: UAH bold, USD smaller below."""
         usd_line = (
             f'<br/><font size="8" color="#CC3333">${usd:.2f}</font>'
             if usd
@@ -344,7 +344,7 @@ def generate_receipt_pdf(order) -> BytesIO:
 
 
 def send_receipt_email(order) -> None:
-    """Відправляє PDF чек на email замовлення."""
+    """Sends the PDF receipt to the order's email."""
     from django.core.mail import EmailMessage
 
     pdf_buffer = generate_receipt_pdf(order)
