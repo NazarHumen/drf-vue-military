@@ -19,7 +19,7 @@ class CreateOrderForm(forms.Form):
     def clean_phone_number(self):
         data = self.cleaned_data["phone_number"]
 
-        # Дозволяємо + на початку, потім цифри
+        # Let's allow + at the beginning, followed by digits
         pattern = re.compile(r"^\+?\d{10,15}$")
 
         if not pattern.match(data):
