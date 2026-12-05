@@ -98,7 +98,8 @@ class OrderItem(models.Model):
         return round(self.price * self.quantity, 2)
 
     def products_price_usd(self):
-        """Конвертує загальну ціну товару у долари, враховуючи знижку."""
+        """Converts the product's total price into USD, taking the discount into account."""
+
         if self.product:
             discounted_price = (
                 self.product.sell_price()
