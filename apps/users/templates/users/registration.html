@@ -3,15 +3,16 @@
 {% load i18n %}
 
 {% block css %}
-<link rel="stylesheet" href="{% static 'deps/css/auth.css' %}">
-<style>
-    body {
-        background-color: #0d0d0d !important;
-    }
-    main {
-        background-color: #0d0d0d !important;
-    }
-</style>
+    <link rel="stylesheet" href="{% static 'deps/css/auth.css' %}">
+    <style>
+        body {
+            background-color: #0d0d0d !important;
+        }
+
+        main {
+            background-color: #0d0d0d !important;
+        }
+    </style>
 {% endblock %}
 
 {% block model_cart %}
@@ -19,180 +20,198 @@
 {% endblock %}
 
 {% block content %}
-<div id="registration-app" class="auth-container">
-    <div class="auth-card auth-card-wide">
-        <h2 class="auth-title">
-            <i class="bx bx-user-plus"></i>
-            {% translate "Реєстрація" %}
-        </h2>
+    <div id="registration-app" class="auth-container">
+        <div class="auth-card auth-card-wide">
+            <h2 class="auth-title">
+                <i class="bx bx-user-plus"></i>
+                {% translate "Реєстрація" %}
+            </h2>
 
-        <!-- General Error -->
-        <div v-if="errors.general" class="alert alert-danger alert-dismissible fade show">
-            [[ errors.general ]]
-            <button type="button" class="btn-close" @click="errors.general = null"></button>
-        </div>
-
-        <form @submit.prevent="submitRegistration">
-            {% csrf_token %}
-
-            <div class="row">
-                <!-- First Name -->
-                <div class="col-md-6 mb-3">
-                    <label for="id_first_name" class="form-label">{% translate "Ім'я" %} *</label>
-                    <input type="text"
-                           class="form-control"
-                           :class="{ 'is-invalid': errors.first_name }"
-                           v-model="form.first_name"
-                           @input="filterName($event, 'first_name')"
-                           id="id_first_name"
-                           placeholder="{% translate "Введіть ваше ім'я" %}"
-                           required>
-                    <div v-if="errors.first_name" class="invalid-feedback">
-                        [[ errors.first_name ]]
-                    </div>
-                </div>
-
-                <!-- Last Name -->
-                <div class="col-md-6 mb-3">
-                    <label for="id_last_name" class="form-label">{% translate "Прізвище" %} *</label>
-                    <input type="text"
-                           class="form-control"
-                           :class="{ 'is-invalid': errors.last_name }"
-                           v-model="form.last_name"
-                           @input="filterName($event, 'last_name')"
-                           id="id_last_name"
-                           placeholder="{% translate "Введіть ваше прізвище" %}"
-                           required>
-                    <div v-if="errors.last_name" class="invalid-feedback">
-                        [[ errors.last_name ]]
-                    </div>
-                </div>
-
-                <!-- Username -->
-                <div class="col-md-6 mb-3">
-                    <label for="id_username" class="form-label">{% translate "Ім'я користувача" %} *</label>
-                    <input type="text"
-                           class="form-control"
-                           :class="{ 'is-invalid': errors.username }"
-                           v-model="form.username"
-                           @input="filterUsername"
-                           id="id_username"
-                           placeholder="{% translate "Ім'я користувача" %}"
-                           required>
-                    <div v-if="errors.username" class="invalid-feedback">
-                        [[ errors.username ]]
-                    </div>
-                    <small class="text-muted">{% translate "Латинські букви, цифри та _" %}</small>
-                </div>
-
-                <!-- Email -->
-                <div class="col-md-6 mb-3">
-                    <label for="id_email" class="form-label">{% translate "Email" %} *</label>
-                    <input type="email"
-                           class="form-control"
-                           :class="{ 'is-invalid': errors.email }"
-                           v-model="form.email"
-                           @input="filterEmail"
-                           id="id_email"
-                           placeholder="{% translate "Введіть ваш email" %}"
-                           required>
-                    <div v-if="errors.email" class="invalid-feedback">
-                        [[ errors.email ]]
-                    </div>
-                </div>
-
-                <!-- Password 1 -->
-                <div class="col-md-6 mb-3">
-                    <label for="id_password1" class="form-label">{% translate "Пароль" %} *</label>
-                    <div class="input-group">
-                        <input :type="showPassword1 ? 'text' : 'password'"
-                               class="form-control"
-                               :class="{ 'is-invalid': errors.password1 }"
-                               v-model="form.password1"
-                               id="id_password1"
-                               placeholder="{% translate "Введіть пароль" %}"
-                               required>
-                        <button class="btn btn-outline-secondary"
-                                type="button"
-                                @click="togglePassword(1)">
-                            <i :class="showPassword1 ? 'bx bx-hide' : 'bx bx-show'"></i>
-                        </button>
-                    </div>
-                    <div v-if="errors.password1" class="text-danger small mt-1">
-                        [[ errors.password1 ]]
-                    </div>
-                    <!-- Password Strength Indicator -->
-                    <div v-if="form.password1.length > 0" class="password-strength">
-                        <div class="progress">
-                            <div class="progress-bar"
-                                 :class="passwordStrengthClass"
-                                 role="progressbar"
-                                 :style="{ width: passwordStrengthPercent + '%' }">
-                            </div>
-                        </div>
-                        <small :class="passwordStrengthClass.replace('bg-', 'text-')">
-                            [[ passwordStrengthText ]]
-                        </small>
-                    </div>
-                    <small class="text-muted">{% translate "Мінімум 8 символів" %}</small>
-                </div>
-
-                <!-- Password 2 -->
-                <div class="col-md-6 mb-3">
-                    <label for="id_password2" class="form-label">{% translate "Підтвердження пароля" %} *</label>
-                    <div class="input-group">
-                        <input :type="showPassword2 ? 'text' : 'password'"
-                               class="form-control"
-                               :class="{ 'is-invalid': errors.password2, 'is-valid': form.password2 && passwordsMatch }"
-                               v-model="form.password2"
-                               id="id_password2"
-                               placeholder="{% translate "Підтвердіть пароль" %}"
-                               required>
-                        <button class="btn btn-outline-secondary"
-                                type="button"
-                                @click="togglePassword(2)">
-                            <i :class="showPassword2 ? 'bx bx-hide' : 'bx bx-show'"></i>
-                        </button>
-                    </div>
-                    <div v-if="errors.password2" class="text-danger small mt-1">
-                        [[ errors.password2 ]]
-                    </div>
-                    <div v-else-if="form.password2 && passwordsMatch" class="text-success small mt-1">
-                        <i class="bx bx-check"></i> {% translate "Паролі співпадають" %}
-                    </div>
-                </div>
+            <!-- General Error -->
+            <div v-if="errors.general"
+                 class="alert alert-danger alert-dismissible fade show">
+                [[ errors.general ]]
+                <button type="button" class="btn-close"
+                        @click="errors.general = null"></button>
             </div>
 
-            <button type="submit"
-                    class="btn-auth mt-2"
-                    :disabled="isSubmitting || !isFormValid">
+            <form @submit.prevent="submitRegistration">
+                {% csrf_token %}
+
+                <div class="row">
+                    <!-- First Name -->
+                    <div class="col-md-6 mb-3">
+                        <label for="id_first_name"
+                               class="form-label">{% translate "Ім'я" %}
+                            *</label>
+                        <input type="text"
+                               class="form-control"
+                               :class="{ 'is-invalid': errors.first_name }"
+                               v-model="form.first_name"
+                               @input="filterName($event, 'first_name')"
+                               id="id_first_name"
+                               placeholder="{% translate "Введіть ваше ім'я" %}"
+                               required>
+                        <div v-if="errors.first_name" class="invalid-feedback">
+                            [[ errors.first_name ]]
+                        </div>
+                    </div>
+
+                    <!-- Last Name -->
+                    <div class="col-md-6 mb-3">
+                        <label for="id_last_name"
+                               class="form-label">{% translate "Прізвище" %}
+                            *</label>
+                        <input type="text"
+                               class="form-control"
+                               :class="{ 'is-invalid': errors.last_name }"
+                               v-model="form.last_name"
+                               @input="filterName($event, 'last_name')"
+                               id="id_last_name"
+                               placeholder="{% translate "Введіть ваше прізвище" %}"
+                               required>
+                        <div v-if="errors.last_name" class="invalid-feedback">
+                            [[ errors.last_name ]]
+                        </div>
+                    </div>
+
+                    <!-- Username -->
+                    <div class="col-md-6 mb-3">
+                        <label for="id_username"
+                               class="form-label">{% translate "Ім'я користувача" %}
+                            *</label>
+                        <input type="text"
+                               class="form-control"
+                               :class="{ 'is-invalid': errors.username }"
+                               v-model="form.username"
+                               @input="filterUsername"
+                               id="id_username"
+                               placeholder="{% translate "Ім'я користувача" %}"
+                               required>
+                        <div v-if="errors.username" class="invalid-feedback">
+                            [[ errors.username ]]
+                        </div>
+                        <small class="text-muted">{% translate "Латинські букви, цифри та _" %}</small>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="col-md-6 mb-3">
+                        <label for="id_email"
+                               class="form-label">{% translate "Email" %}
+                            *</label>
+                        <input type="email"
+                               class="form-control"
+                               :class="{ 'is-invalid': errors.email }"
+                               v-model="form.email"
+                               @input="filterEmail"
+                               id="id_email"
+                               placeholder="{% translate "Введіть ваш email" %}"
+                               required>
+                        <div v-if="errors.email" class="invalid-feedback">
+                            [[ errors.email ]]
+                        </div>
+                    </div>
+
+                    <!-- Password 1 -->
+                    <div class="col-md-6 mb-3">
+                        <label for="id_password1"
+                               class="form-label">{% translate "Пароль" %}
+                            *</label>
+                        <div class="input-group">
+                            <input :type="showPassword1 ? 'text' : 'password'"
+                                   class="form-control"
+                                   :class="{ 'is-invalid': errors.password1 }"
+                                   v-model="form.password1"
+                                   id="id_password1"
+                                   placeholder="{% translate "Введіть пароль" %}"
+                                   required>
+                            <button class="btn btn-outline-secondary"
+                                    type="button"
+                                    @click="togglePassword(1)">
+                                <i :class="showPassword1 ? 'bx bx-hide' : 'bx bx-show'"></i>
+                            </button>
+                        </div>
+                        <div v-if="errors.password1"
+                             class="text-danger small mt-1">
+                            [[ errors.password1 ]]
+                        </div>
+                        <!-- Password Strength Indicator -->
+                        <div v-if="form.password1.length > 0"
+                             class="password-strength">
+                            <div class="progress">
+                                <div class="progress-bar"
+                                     :class="passwordStrengthClass"
+                                     role="progressbar"
+                                     :style="{ width: passwordStrengthPercent + '%' }">
+                                </div>
+                            </div>
+                            <small :class="passwordStrengthClass.replace('bg-', 'text-')">
+                                [[ passwordStrengthText ]]
+                            </small>
+                        </div>
+                        <small class="text-muted">{% translate "Мінімум 8 символів" %}</small>
+                    </div>
+
+                    <!-- Password 2 -->
+                    <div class="col-md-6 mb-3">
+                        <label for="id_password2"
+                               class="form-label">{% translate "Підтвердження пароля" %}
+                            *</label>
+                        <div class="input-group">
+                            <input :type="showPassword2 ? 'text' : 'password'"
+                                   class="form-control"
+                                   :class="{ 'is-invalid': errors.password2, 'is-valid': form.password2 && passwordsMatch }"
+                                   v-model="form.password2"
+                                   id="id_password2"
+                                   placeholder="{% translate "Підтвердіть пароль" %}"
+                                   required>
+                            <button class="btn btn-outline-secondary"
+                                    type="button"
+                                    @click="togglePassword(2)">
+                                <i :class="showPassword2 ? 'bx bx-hide' : 'bx bx-show'"></i>
+                            </button>
+                        </div>
+                        <div v-if="errors.password2"
+                             class="text-danger small mt-1">
+                            [[ errors.password2 ]]
+                        </div>
+                        <div v-else-if="form.password2 && passwordsMatch"
+                             class="text-success small mt-1">
+                            <i class="bx bx-check"></i> {% translate "Паролі співпадають" %}
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="btn-auth mt-2"
+                        :disabled="isSubmitting || !isFormValid">
                 <span v-if="isSubmitting">
                     <span class="spinner-border spinner-border-sm"></span>
                     {% translate "Реєстрація..." %}
                 </span>
-                <span v-else>
+                    <span v-else>
                     <i class="bx bx-user-plus"></i>
                     {% translate "Зареєструватись" %}
                 </span>
-            </button>
-        </form>
+                </button>
+            </form>
 
-        <div class="auth-links">
-            {% translate "Вже маєте акаунт?" %}
-            <a href="{% url 'users:login' %}">{% translate "Увійти" %}</a>
+            <div class="auth-links">
+                {% translate "Вже маєте акаунт?" %}
+                <a href="{% url 'users:login' %}">{% translate "Увійти" %}</a>
+            </div>
         </div>
     </div>
-</div>
 {% endblock %}
 
 {% block footer %}
-<footer class="site-footer">
-    <div class="footer-container">
-        <p>Copyright &copy; Nazarii Humen 2024</p>
-    </div>
-</footer>
+    <footer class="site-footer">
+        <div class="footer-container">
+            <p>Copyright &copy; Nazarii Humen 2024</p>
+        </div>
+    </footer>
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'deps/js/users/registration.js' %}"></script>
+    <script src="{% static 'deps/js/users/registration.js' %}"></script>
 {% endblock %}
