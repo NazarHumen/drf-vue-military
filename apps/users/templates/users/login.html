@@ -4,15 +4,16 @@
 {% load i18n %}
 
 {% block css %}
-<link rel="stylesheet" href="{% static 'deps/css/auth.css' %}">
-<style>
-    body {
-        background-color: #0d0d0d !important;
-    }
-    main {
-        background-color: #0d0d0d !important;
-    }
-</style>
+    <link rel="stylesheet" href="{% static 'deps/css/auth.css' %}">
+    <style>
+        body {
+            background-color: #0d0d0d !important;
+        }
+
+        main {
+            background-color: #0d0d0d !important;
+        }
+    </style>
 {% endblock %}
 
 {% block model_cart %}
@@ -20,108 +21,117 @@
 {% endblock %}
 
 {% block content %}
-<div id="login-app" class="auth-container">
-    <div class="auth-card">
-        <h2 class="auth-title">
-            <i class="bx bx-log-in"></i>
-            {% translate "Авторизація" %}
-        </h2>
+    <div id="login-app" class="auth-container">
+        <div class="auth-card">
+            <h2 class="auth-title">
+                <i class="bx bx-log-in"></i>
+                {% translate "Авторизація" %}
+            </h2>
 
-        <!-- General Error -->
-        <div v-if="errors.general" class="alert alert-danger alert-dismissible fade show">
-            [[ errors.general ]]
-            <button type="button" class="btn-close" @click="errors.general = null"></button>
-        </div>
-
-        <form @submit.prevent="submitLogin">
-            {% csrf_token %}
-            {% if request.GET.next %}
-                <input type="hidden" name="next" value="{{ request.GET.next }}">
-            {% endif %}
-
-            <div class="mb-3">
-                <label for="id_email" class="form-label">{% translate "Email" %}</label>
-                <input type="email"
-                       class="form-control"
-                       :class="{ 'is-invalid': errors.email }"
-                       v-model="form.email"
-                       @input="filterEmail"
-                       id="id_email"
-                       placeholder="{% translate 'Введіть ваш email' %}"
-                       required>
-                <div v-if="errors.email" class="invalid-feedback">
-                    [[ errors.email ]]
-                </div>
+            <!-- General Error -->
+            <div v-if="errors.general"
+                 class="alert alert-danger alert-dismissible fade show">
+                [[ errors.general ]]
+                <button type="button" class="btn-close"
+                        @click="errors.general = null"></button>
             </div>
 
-            <div class="mb-4">
-                <label for="id_password" class="form-label">{% translate "Пароль" %}</label>
-                <div class="input-group">
-                    <input :type="showPassword ? 'text' : 'password'"
+            <form @submit.prevent="submitLogin">
+                {% csrf_token %}
+                {% if request.GET.next %}
+                    <input type="hidden" name="next"
+                           value="{{ request.GET.next }}">
+                {% endif %}
+
+                <div class="mb-3">
+                    <label for="id_email"
+                           class="form-label">{% translate "Email" %}</label>
+                    <input type="email"
                            class="form-control"
-                           :class="{ 'is-invalid': errors.password }"
-                           v-model="form.password"
-                           @input="clearFieldError('password')"
-                           id="id_password"
-                           placeholder="{% translate 'Введіть ваш пароль' %}"
+                           :class="{ 'is-invalid': errors.email }"
+                           v-model="form.email"
+                           @input="filterEmail"
+                           id="id_email"
+                           placeholder="{% translate 'Введіть ваш email' %}"
                            required>
-                    <button class="btn btn-outline-secondary"
-                            type="button"
-                            @click="togglePassword">
-                        <i :class="showPassword ? 'bx bx-hide' : 'bx bx-show'"></i>
-                    </button>
+                    <div v-if="errors.email" class="invalid-feedback">
+                        [[ errors.email ]]
+                    </div>
                 </div>
-                <div v-if="errors.password" class="text-danger small mt-1">
-                    [[ errors.password ]]
-                </div>
-            </div>
 
-            <button type="submit"
-                    class="btn-auth"
-                    :disabled="isSubmitting || !isFormValid">
+                <div class="mb-4">
+                    <label for="id_password"
+                           class="form-label">{% translate "Пароль" %}</label>
+                    <div class="input-group">
+                        <input :type="showPassword ? 'text' : 'password'"
+                               class="form-control"
+                               :class="{ 'is-invalid': errors.password }"
+                               v-model="form.password"
+                               @input="clearFieldError('password')"
+                               id="id_password"
+                               placeholder="{% translate 'Введіть ваш пароль' %}"
+                               required>
+                        <button class="btn btn-outline-secondary"
+                                type="button"
+                                @click="togglePassword">
+                            <i :class="showPassword ? 'bx bx-hide' : 'bx bx-show'"></i>
+                        </button>
+                    </div>
+                    <div v-if="errors.password" class="text-danger small mt-1">
+                        [[ errors.password ]]
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="btn-auth"
+                        :disabled="isSubmitting || !isFormValid">
                 <span v-if="isSubmitting">
                     <span class="spinner-border spinner-border-sm"></span>
                     {% translate "Вхід..." %}
                 </span>
-                <span v-else>
+                    <span v-else>
                     <i class="bx bx-log-in"></i>
                     {% translate "Увійти" %}
                 </span>
-            </button>
-        </form>
+                </button>
+            </form>
 
-        <div class="auth-links">
-            <a href="{% url 'users:password_reset' %}">{% translate "Забули пароль?" %}</a>
-            <span class="mx-2">|</span>
-            <a href="{% url 'users:registration' %}">{% translate "Створити акаунт" %}</a>
-        </div>
+            <div class="auth-links">
+                <a href="{% url 'users:password_reset' %}">{% translate "Забули пароль?" %}</a>
+                <span class="mx-2">|</span>
+                <a href="{% url 'users:registration' %}">{% translate "Створити акаунт" %}</a>
+            </div>
 
-        <div class="auth-divider">
-            <span>{% translate "або" %}</span>
-        </div>
+            <div class="auth-divider">
+                <span>{% translate "або" %}</span>
+            </div>
 
-        <div class="auth-social">
-            <a href="{% provider_login_url 'google' %}" class="btn-social btn-social-google">
-                <img src="{% static 'deps/icons/google.svg' %}" alt="Google">
-                Google
-            </a>
-            <a href="{% provider_login_url 'github' %}" class="btn-social btn-social-github">
-                <img src="{% static 'deps/icons/github.svg' %}" alt="GitHub">
-                GitHub
-            </a>
+            <div class="auth-social">
+                <a href="{% provider_login_url 'google' %}"
+                   class="btn-social btn-social-google">
+                    <img src="{% static 'deps/icons/google.svg' %}"
+                         alt="Google">
+                    Google
+                </a>
+                <a href="{% provider_login_url 'github' %}"
+                   class="btn-social btn-social-github">
+                    <img src="{% static 'deps/icons/github.svg' %}"
+                         alt="GitHub">
+                    GitHub
+                </a>
+            </div>
         </div>
     </div>
-</div>
 {% endblock %}
 
 {% block footer %}
-<footer class="site-footer">
-    <div class="footer-container">
-        <p>Copyright &copy; Nazarii Humen 2024</p>
-    </div>
-</footer>
+    <footer class="site-footer">
+        <div class="footer-container">
+            <p>Copyright &copy; Nazarii Humen 2024</p>
+        </div>
+    </footer>
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'deps/js/users/login.js' %}"></script>
+    <script src="{% static 'deps/js/users/login.js' %}"></script>
 {% endblock %}
