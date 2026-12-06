@@ -11,184 +11,207 @@
             display: flex;
             flex-direction: column;
         }
-        main { flex: 1 0 auto; }
+
+        main {
+            flex: 1 0 auto;
+        }
     </style>
 {% endblock %}
 
 {% block content %}
-<div id="profile-app">
-    <h1 class="profile-title">{% translate "ОСОБИСТІ ДАНІ" %}</h1>
+    <div id="profile-app">
+        <h1 class="profile-title">{% translate "ОСОБИСТІ ДАНІ" %}</h1>
 
-    <div class="profile-layout">
-        <!-- Sidebar -->
-        <div class="profile-sidebar">
-            <nav class="profile-nav">
-                <a href="{% url 'users:profile' %}" class="profile-nav-link active">
-                    <i class="bx bx-user"></i>
-                    <span>{% translate "Профіль" %}</span>
-                </a>
-                <a href="{% url 'users:user_cart' %}" class="profile-nav-link">
-                    <i class="bx bx-cart"></i>
-                    <span>{% translate "Кошик" %}</span>
-                </a>
-                <a href="{% url 'users:user_favorites' %}" class="profile-nav-link">
-                    <i class="bx bx-heart"></i>
-                    <span>{% translate "Обране" %}</span>
-                </a>
-                <a href="{% url 'users:user_orders' %}" class="profile-nav-link">
-                    <i class="bx bx-package"></i>
-                    <span>{% translate "Мої замовлення" %}</span>
-                </a>
-            </nav>
-        </div>
-
-        <!-- Content -->
-        <div class="profile-content">
-            <!-- Loading State -->
-            <div v-if="isLoadingProfile" class="text-center py-5">
-                <div class="spinner-border" style="color: #8B9A46;" role="status">
-                    <span class="visually-hidden">{% translate "Завантаження..." %}</span>
-                </div>
-            </div>
-
-            <!-- Error State -->
-            <div v-else-if="profileError" class="alert alert-danger text-center">
-                [[ profileError ]]
-                <button class="btn btn-link text-danger" @click="fetchProfile">{% translate "Спробувати знову" %}</button>
-            </div>
-
-            <!-- Profile Form -->
-            <div v-else>
-                <div class="profile-card">
-                    <h3>
+        <div class="profile-layout">
+            <!-- Sidebar -->
+            <div class="profile-sidebar">
+                <nav class="profile-nav">
+                    <a href="{% url 'users:profile' %}"
+                       class="profile-nav-link active">
                         <i class="bx bx-user"></i>
-                        {% translate "Профіль користувача" %}
-                    </h3>
-                    <div class="profile-card-body">
-                        <form @submit.prevent="saveProfile">
-                            {% csrf_token %}
+                        <span>{% translate "Профіль" %}</span>
+                    </a>
+                    <a href="{% url 'users:user_cart' %}"
+                       class="profile-nav-link">
+                        <i class="bx bx-cart"></i>
+                        <span>{% translate "Кошик" %}</span>
+                    </a>
+                    <a href="{% url 'users:user_favorites' %}"
+                       class="profile-nav-link">
+                        <i class="bx bx-heart"></i>
+                        <span>{% translate "Обране" %}</span>
+                    </a>
+                    <a href="{% url 'users:user_orders' %}"
+                       class="profile-nav-link">
+                        <i class="bx bx-package"></i>
+                        <span>{% translate "Мої замовлення" %}</span>
+                    </a>
+                </nav>
+            </div>
 
-                            <!-- Avatar -->
-                            <div class="text-center mb-4">
-                                <img :src="avatarUrl"
-                                     alt="{% translate 'Аватар користувача' %}"
-                                     class="profile-avatar mb-3">
+            <!-- Content -->
+            <div class="profile-content">
+                <!-- Loading State -->
+                <div v-if="isLoadingProfile" class="text-center py-5">
+                    <div class="spinner-border" style="color: #8B9A46;"
+                         role="status">
+                        <span class="visually-hidden">{% translate "Завантаження..." %}</span>
+                    </div>
+                </div>
 
-                                <input type="file"
-                                       class="form-control"
-                                       id="id_image"
-                                       name="image"
-                                       accept="image/*"
-                                       @change="onAvatarSelect">
-                                <div v-if="errors.image" class="text-danger small mt-1">
-                                    [[ errors.image ]]
+                <!-- Error State -->
+                <div v-else-if="profileError"
+                     class="alert alert-danger text-center">
+                    [[ profileError ]]
+                    <button class="btn btn-link text-danger"
+                            @click="fetchProfile">{% translate "Спробувати знову" %}</button>
+                </div>
+
+                <!-- Profile Form -->
+                <div v-else>
+                    <div class="profile-card">
+                        <h3>
+                            <i class="bx bx-user"></i>
+                            {% translate "Профіль користувача" %}
+                        </h3>
+                        <div class="profile-card-body">
+                            <form @submit.prevent="saveProfile">
+                                {% csrf_token %}
+
+                                <!-- Avatar -->
+                                <div class="text-center mb-4">
+                                    <img :src="avatarUrl"
+                                         alt="{% translate 'Аватар користувача' %}"
+                                         class="profile-avatar mb-3">
+
+                                    <input type="file"
+                                           class="form-control"
+                                           id="id_image"
+                                           name="image"
+                                           accept="image/*"
+                                           @change="onAvatarSelect">
+                                    <div v-if="errors.image"
+                                         class="text-danger small mt-1">
+                                        [[ errors.image ]]
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- First Name -->
-                            <div class="mb-3">
-                                <label for="id_first_name" class="form-label">{% translate "Ім'я" %} *</label>
-                                <input type="text"
-                                       class="form-control"
-                                       :class="{ 'is-invalid': errors.first_name }"
-                                       v-model="form.first_name"
-                                       @input="filterName($event, 'first_name')"
-                                       id="id_first_name"
-                                       placeholder="{% translate "Введіть ваше ім'я" %}"
-                                       required>
-                                <div v-if="errors.first_name" class="invalid-feedback">
-                                    [[ errors.first_name ]]
+                                <!-- First Name -->
+                                <div class="mb-3">
+                                    <label for="id_first_name"
+                                           class="form-label">{% translate "Ім'я" %}
+                                        *</label>
+                                    <input type="text"
+                                           class="form-control"
+                                           :class="{ 'is-invalid': errors.first_name }"
+                                           v-model="form.first_name"
+                                           @input="filterName($event, 'first_name')"
+                                           id="id_first_name"
+                                           placeholder="{% translate "Введіть ваше ім'я" %}"
+                                           required>
+                                    <div v-if="errors.first_name"
+                                         class="invalid-feedback">
+                                        [[ errors.first_name ]]
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Last Name -->
-                            <div class="mb-3">
-                                <label for="id_last_name" class="form-label">{% translate "Прізвище" %} *</label>
-                                <input type="text"
-                                       class="form-control"
-                                       :class="{ 'is-invalid': errors.last_name }"
-                                       v-model="form.last_name"
-                                       @input="filterName($event, 'last_name')"
-                                       id="id_last_name"
-                                       placeholder="{% translate "Введіть ваше прізвище" %}"
-                                       required>
-                                <div v-if="errors.last_name" class="invalid-feedback">
-                                    [[ errors.last_name ]]
+                                <!-- Last Name -->
+                                <div class="mb-3">
+                                    <label for="id_last_name"
+                                           class="form-label">{% translate "Прізвище" %}
+                                        *</label>
+                                    <input type="text"
+                                           class="form-control"
+                                           :class="{ 'is-invalid': errors.last_name }"
+                                           v-model="form.last_name"
+                                           @input="filterName($event, 'last_name')"
+                                           id="id_last_name"
+                                           placeholder="{% translate "Введіть ваше прізвище" %}"
+                                           required>
+                                    <div v-if="errors.last_name"
+                                         class="invalid-feedback">
+                                        [[ errors.last_name ]]
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Username -->
-                            <div class="mb-3">
-                                <label for="id_username" class="form-label">{% translate "Ім'я користувача" %} *</label>
-                                <input type="text"
-                                       class="form-control"
-                                       :class="{ 'is-invalid': errors.username }"
-                                       v-model="form.username"
-                                       @input="filterUsername"
-                                       id="id_username"
-                                       placeholder="{% translate "Введіть ваше ім'я користувача" %}"
-                                       required>
-                                <div v-if="errors.username" class="invalid-feedback">
-                                    [[ errors.username ]]
+                                <!-- Username -->
+                                <div class="mb-3">
+                                    <label for="id_username"
+                                           class="form-label">{% translate "Ім'я користувача" %}
+                                        *</label>
+                                    <input type="text"
+                                           class="form-control"
+                                           :class="{ 'is-invalid': errors.username }"
+                                           v-model="form.username"
+                                           @input="filterUsername"
+                                           id="id_username"
+                                           placeholder="{% translate "Введіть ваше ім'я користувача" %}"
+                                           required>
+                                    <div v-if="errors.username"
+                                         class="invalid-feedback">
+                                        [[ errors.username ]]
+                                    </div>
                                 </div>
-                            </div>
 
-                            <!-- Email (read-only) -->
-                            <div class="mb-3">
-                                <label for="id_email" class="form-label">{% translate "Email" %}</label>
-                                <input type="email"
-                                       class="form-control"
-                                       :value="user.email"
-                                       id="id_email"
-                                       disabled
-                                       readonly>
-                                <small class="text-muted">{% translate "Email не можна змінити" %}</small>
-                            </div>
-
-                            <!-- Phone -->
-                            <div class="mb-4">
-                                <label for="id_phone" class="form-label">{% translate "Телефон" %}</label>
-                                <input type="tel"
-                                       class="form-control"
-                                       :class="{ 'is-invalid': errors.phone_number }"
-                                       v-model="form.phone_number"
-                                       @input="filterPhone"
-                                       id="id_phone"
-                                       placeholder="+380XXXXXXXXX">
-                                <div v-if="errors.phone_number" class="invalid-feedback">
-                                    [[ errors.phone_number ]]
+                                <!-- Email (read-only) -->
+                                <div class="mb-3">
+                                    <label for="id_email"
+                                           class="form-label">{% translate "Email" %}</label>
+                                    <input type="email"
+                                           class="form-control"
+                                           :value="user.email"
+                                           id="id_email"
+                                           disabled
+                                           readonly>
+                                    <small class="text-muted">{% translate "Email не можна змінити" %}</small>
                                 </div>
-                            </div>
 
-                            <button type="submit"
-                                    class="btn btn-military w-100"
-                                    :disabled="isSavingProfile || !hasProfileChanges">
+                                <!-- Phone -->
+                                <div class="mb-4">
+                                    <label for="id_phone"
+                                           class="form-label">{% translate "Телефон" %}</label>
+                                    <input type="tel"
+                                           class="form-control"
+                                           :class="{ 'is-invalid': errors.phone_number }"
+                                           v-model="form.phone_number"
+                                           @input="filterPhone"
+                                           id="id_phone"
+                                           placeholder="+380XXXXXXXXX">
+                                    <div v-if="errors.phone_number"
+                                         class="invalid-feedback">
+                                        [[ errors.phone_number ]]
+                                    </div>
+                                </div>
+
+                                <button type="submit"
+                                        class="btn btn-military w-100"
+                                        :disabled="isSavingProfile || !hasProfileChanges">
                                 <span v-if="isSavingProfile">
                                     <span class="spinner-border spinner-border-sm me-2"></span>
                                     {% translate "Збереження..." %}
                                 </span>
-                                <span v-else>
+                                    <span v-else>
                                     <i class="bx bx-save"></i>
                                     {% translate "Зберегти зміни" %}
                                 </span>
-                            </button>
-                        </form>
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 {% endblock %}
 
 {% block footer %}
-<footer class="site-footer">
-    <div class="footer-container">
-        <p>Copyright &copy; Nazarii Humen 2024</p>
-    </div>
-</footer>
+    <footer class="site-footer">
+        <div class="footer-container">
+            <p>Copyright &copy; Nazarii Humen 2024</p>
+        </div>
+    </footer>
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'deps/js/users/profile.js' %}"></script>
+    <script src="{% static 'deps/js/users/profile.js' %}"></script>
 {% endblock %}
