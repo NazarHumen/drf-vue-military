@@ -8,7 +8,7 @@ from apps.favorites.utils import merge_favorites_on_login
 
 
 def merge_session_data_on_login(request, user):
-    """Об'єднує кошик та обране з сесії після логіну."""
+    """Merges the session cart and favorites after login."""
     session_key = request.session.session_key
     if not session_key:
         return
@@ -27,12 +27,12 @@ class CustomAccountAdapter(DefaultAccountAdapter):
     """Custom adapter for regular account login"""
 
     def add_message(
-        self,
-        request,
-        level,
-        message_template,
-        message_context=None,
-        extra_tags="",
+            self,
+            request,
+            level,
+            message_template,
+            message_context=None,
+            extra_tags="",
     ):
         """Override to customize login/logout messages"""
         # Replace default login message with our custom one
