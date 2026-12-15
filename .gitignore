@@ -270,3 +270,7 @@ graphify-out/
 nginx/conf.d/
 
 media_backup/
+
+# Codex
+.codex/
+AGENTS.md
