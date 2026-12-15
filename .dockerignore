@@ -245,6 +245,8 @@ cython_debug/
 staticfiles/
 nginx/conf.d/
 .junie/
+.codex/
+.AGENTS.md
 
 # graphify knowledge graph output
 graphify-out/
