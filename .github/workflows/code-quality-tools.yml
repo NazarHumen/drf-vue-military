@@ -1,7 +1,10 @@
 name: Code Quality Tools
 run-name: Run Code Quality Tools
 
-on: [pull_request]
+on:
+  pull_request:
+    branches: [ dev ]
+  workflow_call:
 
 jobs:
   code-quality:
@@ -36,5 +39,3 @@ jobs:
       - name: Flake8
         if: steps.changed-files.outputs.any_changed == 'true'
         run: flake8 ${{ steps.changed-files.outputs.all_changed_files }}
-
-

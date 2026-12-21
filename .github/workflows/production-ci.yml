@@ -1,0 +1,57 @@
+name: Production CI
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  code-quality:
+    uses: ./.github/workflows/code-quality-tools.yml
+
+  django-tests:
+    uses: ./.github/workflows/run-unit-tests.yml
+
+  smoke-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure the isolated production stack
+        run: |
+          cat > .env <<'EOF'
+          DEBUG=false
+          USE_HTTPS=false
+          SECRET_KEY=ci-only-django-key-0123456789-for-the-isolated-smoke-tests
+          ALLOWED_HOSTS=["127.0.0.1"]
+          SITE_ID=1
+          DB_NAME=storefront
+          DB_USER=storefront
+          DB_PASSWORD=ci-only-postgres-password
+          EOF
+          mkdir -p nginx/conf.d
+          cp nginx/http.conf.template nginx/conf.d/default.conf
+          docker compose -f docker-compose.prod.yml config --quiet
+
+      - name: Start the production stack
+        run: |
+          docker compose -f docker-compose.prod.yml up --build --wait --wait-timeout 90
+          docker compose -f docker-compose.prod.yml exec -T web python manage.py migrate --noinput
+          docker compose -f docker-compose.prod.yml exec -T web python manage.py collectstatic --noinput
+
+      - name: Check Django deployment settings
+        run: docker compose -f docker-compose.prod.yml exec -T -e USE_HTTPS=true web python manage.py check --deploy
+
+      - name: Check the storefront, catalog API and static assets
+        run: bash scripts/production-smoke.sh http://127.0.0.1
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.prod.yml logs --tail=100
