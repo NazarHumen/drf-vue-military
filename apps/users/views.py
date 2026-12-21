@@ -34,28 +34,28 @@ from apps.users.serializers import (
 
 
 def is_html_request(request):
-    """Перевіряє чи запит очікує HTML відповідь"""
+    """Checks if the request expects an HTML response"""
     accept = request.META.get("HTTP_ACCEPT", "")
     content_type = request.content_type or ""
-    # Якщо явно запитує JSON - це API запит
+    # If explicitly requesting JSON - it's an API request
     if "application/json" in accept or "application/json" in content_type:
         return False
-    # Якщо це браузерний запит (text/html або */*)
+    # If this is a browser request (text/html or */*)
     return "text/html" in accept or "*/*" in accept or not accept
 
 
 @method_decorator(csrf_exempt, name="dispatch")
 class LoginAPIView(APIView):
-    """Гібридний view для логіну - HTML сторінка + JSON API"""
+    """Hybrid view for login - HTML page + JSON API"""
 
     permission_classes = [AllowAny]
     renderer_classes = [TemplateHTMLRenderer, JSONRenderer]
-    authentication_classes = []  # Без authentication для login
+    authentication_classes = []  # Without authentication for login
 
     def get(self, request):
-        """Рендеринг сторінки логіну"""
+        """Rendering the login page"""
         if is_html_request(request):
-            # Якщо користувач вже авторизований - редірект на профіль
+            # If the user is already authenticated - redirect to profile
             if request.user.is_authenticated:
                 return redirect("users:profile")
 
@@ -78,7 +78,7 @@ class LoginAPIView(APIView):
         )
 
         if not serializer.is_valid():
-            # Для HTML - показуємо сторінку з помилками
+            # For HTML - show page with errors
             if is_html_request(request):
                 return Response(
                     {
@@ -113,7 +113,7 @@ class LoginAPIView(APIView):
 
         tokens = serializer.get_tokens(user)
 
-        # Для HTML - редірект
+        # For HTML - redirect
         if is_html_request(request):
             next_url = request.GET.get("next", "/api/v1/users/profile/")
             return redirect(next_url)
@@ -121,7 +121,7 @@ class LoginAPIView(APIView):
         return Response(
             {
                 "message": _("%(username)s, Ви увійшли до облікового запису")
-                % {"username": user.username},
+                           % {"username": user.username},
                 "user": UserSerializer(user).data,
                 "tokens": tokens,
             },
@@ -131,16 +131,16 @@ class LoginAPIView(APIView):
 
 @method_decorator(csrf_exempt, name="dispatch")
 class RegistrationAPIView(APIView):
-    """Гібридний view для реєстрації - HTML сторінка + JSON API"""
+    """Hybrid view for registration - HTML page + JSON API"""
 
     permission_classes = [AllowAny]
     renderer_classes = [TemplateHTMLRenderer, JSONRenderer]
-    authentication_classes = []  # Без authentication для registration
+    authentication_classes = []  # Without authentication for registration
 
     def get(self, request):
-        """Рендеринг сторінки реєстрації"""
+        """Rendering the registration page"""
         if is_html_request(request):
-            # Якщо користувач вже авторизований - редірект на профіль
+            # If the user is already authenticated - redirect to profile
             if request.user.is_authenticated:
                 return redirect("users:profile")
 
@@ -161,7 +161,7 @@ class RegistrationAPIView(APIView):
         serializer = RegistrationSerializer(data=request.data)
 
         if not serializer.is_valid():
-            # Для HTML - показуємо сторінку з помилками
+            # For HTML - show page with errors
             if is_html_request(request):
                 return Response(
                     {
@@ -191,7 +191,6 @@ class RegistrationAPIView(APIView):
 
         tokens = serializer.get_tokens(user)
 
-        # Для HTML - редірект
         if is_html_request(request):
             return redirect("users:profile")
 
@@ -201,7 +200,7 @@ class RegistrationAPIView(APIView):
                     "%(username)s, Ви успішно зареєстровані "
                     "та увійшли до облікового запису"
                 )
-                % {"username": user.username},
+                           % {"username": user.username},
                 "user": UserSerializer(user).data,
                 "tokens": tokens,
             },
@@ -210,7 +209,7 @@ class RegistrationAPIView(APIView):
 
 
 class ProfileAPIView(APIView):
-    """Гібридний view для профілю - HTML сторінка + JSON API"""
+    """Hybrid view for profile - HTML page + JSON API"""
 
     permission_classes = [AllowAny]  # Перевіряємо вручну для кращого UX
     renderer_classes = [JSONRenderer, TemplateHTMLRenderer]
@@ -264,7 +263,7 @@ class ProfileAPIView(APIView):
         )
 
     def patch(self, request):
-        # Перевірка авторизації
+        # Authorization check
         if not request.user.is_authenticated:
             return Response(
                 {"detail": "Authentication required"},
@@ -291,13 +290,13 @@ class ProfileAPIView(APIView):
 
 
 class LogoutAPIView(APIView):
-    """Гібридний view для виходу - підтримує і API і редірект"""
+    """Hybrid view for logout - supports both API and redirect"""
 
     permission_classes = [AllowAny]  # Дозволяємо всім, logout безпечний
     renderer_classes = [TemplateHTMLRenderer, JSONRenderer]
 
     def get(self, request):
-        """GET запит для виходу (для посилань в навігації)"""
+        """Get request for logout (for navigation links)"""
         # Django session logout (якщо авторизований)
         if request.user.is_authenticated:
             from django.contrib import messages
@@ -309,7 +308,7 @@ class LogoutAPIView(APIView):
         return redirect("main:index")
 
     def post(self, request):
-        """POST запит для API виходу"""
+        """POST request for API logout"""
         try:
             refresh_token = request.data.get("refresh")
             if refresh_token:
@@ -350,13 +349,13 @@ class PasswordChangeAPIView(APIView):
 
 
 class PasswordResetRequestAPIView(APIView):
-    """Гібридний view для запиту скидання пароля - HTML сторінка + JSON API"""
+    """Hybrid view for password reset request - HTML page + JSON API"""
 
     permission_classes = [AllowAny]
     renderer_classes = [TemplateHTMLRenderer, JSONRenderer]
 
     def get(self, request):
-        """Рендеринг сторінки скидання пароля"""
+        """Rendering the password reset page"""
         if is_html_request(request):
             return Response(
                 {
@@ -437,7 +436,6 @@ class PasswordResetRequestAPIView(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-        # Для HTML - редірект на сторінку успіху
         if is_html_request(request):
             return redirect("users:password_reset_done")
 
@@ -453,7 +451,7 @@ class PasswordResetRequestAPIView(APIView):
 
 
 class PasswordResetDoneView(APIView):
-    """View для сторінки успішного запиту скидання пароля"""
+    """View for the password reset request success page"""
 
     permission_classes = [AllowAny]
     renderer_classes = [TemplateHTMLRenderer, JSONRenderer]
@@ -480,15 +478,15 @@ class PasswordResetDoneView(APIView):
 
 
 class PasswordResetConfirmAPIView(APIView):
-    """Гібридний view для підтвердження скидання пароля - HTML + JSON API"""
+    """Hybrid view for password reset confirmation - HTML + JSON API"""
 
     permission_classes = [AllowAny]
     renderer_classes = [TemplateHTMLRenderer, JSONRenderer]
 
     def get(self, request, uidb64=None, token=None):
-        """Рендеринг форми для введення нового пароля"""
+        """Rendering the password reset form"""
         if is_html_request(request):
-            # Перевіряємо валідність токена
+            # Check the validity of the token
             valid_link = False
             if uidb64 and token:
                 try:
@@ -498,10 +496,10 @@ class PasswordResetConfirmAPIView(APIView):
                         user, token
                     )
                 except (
-                    TypeError,
-                    ValueError,
-                    OverflowError,
-                    User.DoesNotExist,
+                        TypeError,
+                        ValueError,
+                        OverflowError,
+                        User.DoesNotExist,
                 ):
                     valid_link = False
 
@@ -522,11 +520,11 @@ class PasswordResetConfirmAPIView(APIView):
         )
 
     def post(self, request, uidb64=None, token=None):
-        # Отримуємо uidb64 і token з URL або з request.data
+        # Get uidb64 and token from URL or request.data
         uidb64 = uidb64 or request.data.get("uidb64")
         token = token or request.data.get("token")
 
-        # Додаємо до data для серіалізатора
+        # Prepare data for serializer
         data = (
             request.data.copy()
             if hasattr(request.data, "copy")
@@ -599,7 +597,6 @@ class PasswordResetConfirmAPIView(APIView):
         user.set_password(new_password)
         user.save()
 
-        # Для HTML - редірект на сторінку успіху
         if is_html_request(request):
             return redirect("users:password_reset_complete")
 
@@ -610,7 +607,7 @@ class PasswordResetConfirmAPIView(APIView):
 
 
 class PasswordResetCompleteView(APIView):
-    """View для сторінки успішної зміни пароля"""
+    """View for the password reset complete page"""
 
     permission_classes = [AllowAny]
     renderer_classes = [TemplateHTMLRenderer, JSONRenderer]
@@ -640,7 +637,7 @@ class CurrentUserAPIView(APIView):
 
 
 class UserCartView(APIView):
-    """View для сторінки кошика користувача"""
+    """View for the user cart page"""
 
     permission_classes = [AllowAny]
     renderer_classes = [TemplateHTMLRenderer, JSONRenderer]
@@ -670,7 +667,7 @@ class UserCartView(APIView):
 
 
 class UserOrdersView(APIView):
-    """View для сторінки замовлень користувача"""
+    """View for the user orders page"""
 
     permission_classes = [AllowAny]
     renderer_classes = [TemplateHTMLRenderer, JSONRenderer]
@@ -714,7 +711,7 @@ class UserOrdersView(APIView):
 
 
 class UserFavoritesView(APIView):
-    """View для сторінки обраних товарів користувача"""
+    """View for the user favorites page"""
 
     permission_classes = [AllowAny]
     renderer_classes = [TemplateHTMLRenderer, JSONRenderer]
