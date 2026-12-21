@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -e
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 git pull origin main
 
@@ -15,8 +15,11 @@ docker compose -f docker-compose.prod.yml exec web python manage.py collectstati
 
 echo ""
 if docker compose -f docker-compose.prod.yml exec web python manage.py migrate --check; then
-    echo "Done. No new migrations."
+    echo "No new migrations."
 else
-    echo "Done. WARNING: there are unapplied migrations - run migrate manually:"
+    echo "WARNING: there are unapplied migrations - run migrate manually:"
     echo "  docker compose -f docker-compose.prod.yml exec web python manage.py migrate"
 fi
+
+echo "Running production smoke tests..."
+bash scripts/production-smoke.sh "${PRODUCTION_URL:-https://militarystore.duckdns.org}"
